@@ -48,6 +48,6 @@ class TeleInfo final : public PollingComponent, public uart::UARTDevice {
   } state_{STATE_OFF};
   bool read_chars_until_(bool drop, uint8_t c);
   bool check_crc_(const uint8_t *grp, const uint8_t *grp_end);
-  void publish_value_(const std::string &tag, const std::string &val);
+  void publish_value_(const std::string &tag, const std::string &val, const std::string &timestamp);
 };
 }  // namespace esphome::teleinfo

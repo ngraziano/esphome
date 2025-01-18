@@ -1,9 +1,12 @@
 #include "teleinfo.h"
 #include "esphome/core/log.h"
+#include "esphome/core/helpers.h"
 
 namespace esphome::teleinfo {
 
 ESPHOME_LOG_TAG(TAG, "teleinfo");
+static const char *const DATE_SUFFIX = ".DATE";
+static const std::size_t DATE_SUFFIX_LENGTH = 5;
 
 /* Helpers */
 static int get_field(char *dest, uint8_t *buf_start, uint8_t *buf_end, int sep, int max_len) {
@@ -171,17 +174,21 @@ void TeleInfo::loop() {
         /* Resume after the group's 0xd; grp_end < buf_end, so this stays in bounds. */
         buf_finger = grp_end + 1;
 
-        publish_value_(std::string(tag_), std::string(val_));
+        publish_value_(std::string(tag_), std::string(val_), std::string(timestamp_));
       }
       state_ = STATE_OFF;
       break;
   }
 }
-void TeleInfo::publish_value_(const std::string &tag, const std::string &val) {
+void TeleInfo::publish_value_(const std::string &tag, const std::string &val, const std::string &timestamp) {
   for (auto *element : teleinfo_listeners_) {
-    if (tag != element->tag)
-      continue;
-    element->publish_val(val);
+    if (tag == element->tag) {
+      element->publish_val(val);
+    } else if (tag.length() + DATE_SUFFIX_LENGTH == element->tag.length() && str_startswith(element->tag, tag) &&
+               str_endswith(element->tag, DATE_SUFFIX)) {
+      // tag to revover the datetime
+      element->publish_val(timestamp);
+    }
   }
 }
 void TeleInfo::dump_config() {
