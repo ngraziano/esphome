@@ -184,8 +184,8 @@ void TeleInfo::publish_value_(const std::string &tag, const std::string &val, co
   for (auto *element : teleinfo_listeners_) {
     if (tag == element->tag) {
       element->publish_val(val);
-    } else if (tag.length() + DATE_SUFFIX_LENGTH == element->tag.length() && str_startswith(element->tag, tag) &&
-               str_endswith(element->tag, DATE_SUFFIX)) {
+    } else if (tag.length() + DATE_SUFFIX_LENGTH == element->tag.length() && element->tag.starts_with(tag) &&
+               element->tag.ends_with(DATE_SUFFIX)) {
       // tag to revover the datetime
       element->publish_val(timestamp);
     }
